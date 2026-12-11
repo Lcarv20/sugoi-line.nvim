@@ -34,21 +34,22 @@ function M.setup(opts)
 		require("sugoi-line.tabline").setup(M.config.tabline)
 	end
 
-	vim.api.nvim_create_autocmd("ColorScheme", {
-		callback = function()
-			vim.schedule(function()
-				local colors = require("sugoi-line.colors").extract(M.config)
-				if M.config.statusline.enable then
-					require("sugoi-line.statusline").init_hls(colors)
-					vim.cmd("redrawstatus")
-				end
-				if M.config.tabline.enable then
-					require("sugoi-line.tabline").init_hls(colors)
-					vim.cmd("redrawtabline")
-				end
-			end)
-		end,
-	})
+	local function refresh()
+		vim.schedule(function()
+			local colors = require("sugoi-line.colors").extract(M.config)
+			if M.config.statusline.enable then
+				require("sugoi-line.statusline").init_hls(colors)
+				vim.cmd("redrawstatus")
+			end
+			if M.config.tabline.enable then
+				require("sugoi-line.tabline").init_hls(colors)
+				vim.cmd("redrawtabline")
+			end
+		end)
+	end
+
+	vim.api.nvim_create_autocmd("ColorScheme", { callback = refresh })
+	vim.api.nvim_create_autocmd("OptionSet", { pattern = "termguicolors", callback = refresh })
 end
 
 return M

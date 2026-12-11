@@ -8,9 +8,7 @@ local ICONS = {
 	inactive_dot = "⊙",
 }
 
-local function hl(name, val)
-	vim.api.nvim_set_hl(0, name, val)
-end
+local hl = require("sugoi-line.colors").set_hl
 
 local function get_tab_name(handle)
 	if not vim.api.nvim_tabpage_is_valid(handle) then

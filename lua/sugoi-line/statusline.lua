@@ -19,9 +19,7 @@ local ICONS = {
 	git_remove = "",
 }
 
-local function hl(name, val)
-	vim.api.nvim_set_hl(0, name, val)
-end
+local hl = require("sugoi-line.colors").set_hl
 
 function M.init_hls(colors)
 	hl("StatusLine", { bg = "NONE" })
@@ -188,9 +186,16 @@ local function get_file_info(colors)
 			icon = i
 			if hl_group then
 				local hl_def = vim.api.nvim_get_hl(0, { name = hl_group, link = false })
-				if hl_def and hl_def.fg then
-					local fg = string.format("#%06x", hl_def.fg)
-					hl("SlineIcon_" .. hl_group, { fg = fg, bg = colors.pill_bg })
+				local icon_fg = nil
+				if hl_def then
+					if vim.o.termguicolors and hl_def.fg then
+						icon_fg = string.format("#%06x", hl_def.fg)
+					elseif not vim.o.termguicolors then
+						icon_fg = hl_def.ctermfg or colors.fg
+					end
+				end
+				if icon_fg then
+					hl("SlineIcon_" .. hl_group, { fg = icon_fg, bg = colors.pill_bg })
 					icon_hl = "SlineIcon_" .. hl_group
 				end
 			end
